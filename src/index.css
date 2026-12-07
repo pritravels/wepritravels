@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-deep-ocean-blue: #073B4C;
+  --color-tropical-green: #16876B;
+  --color-warm-sand: #F4E9D8;
+  --color-sunset-gold: #E9B44C;
+  --color-sand-50: #FAEFDE;
+  --color-sand-100: #F4E9D8;
+  --color-sand-200: #ECE1D0;
+  --color-sand-300: #CFC5B5;
+  --color-ocean-50: #E0F4FF;
+  --color-ocean-700: #1F4C5D;
+  --color-emerald-50: #F3FFF8;
+  --color-emerald-100: #BAFFE5;
+  --color-emerald-700: #00513E;
+  --color-gold-100: #FFEED7;
+  --color-gold-700: #7C5800;
+
+  --color-light-primary: #073B4C;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #E0F4FF;
+  --color-light-on-primary-container: #001F2A;
+  --color-light-secondary: #006B54;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #BAFFE5;
+  --color-light-on-secondary-container: #002117;
+  --color-light-tertiary: #E9B44C;
+  --color-light-on-tertiary: #271900;
+  --color-light-tertiary-container: #FFEED7;
+  --color-light-on-tertiary-container: #271900;
+  --color-light-surface: #FFFFFF;
+  --color-light-on-surface: #073B4C;
+  --color-light-surface-warm: #F4E9D8;
+  --color-light-on-surface-warm: #201B11;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FAEFDE;
+  --color-light-surface-container: #ECE1D0;
+  --color-light-surface-container-high: #E0F4FF;
+  --color-light-on-surface-variant: #4C463A;
+  --color-light-outline: #7E7668;
+  --color-light-outline-variant: #CFC5B5;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Poppins", system-ui, sans-serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+  --font-label: "Poppins", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section-sm: 48px;
+  --spacing-section-md: 64px;
+  --spacing-section-lg: 80px;
+  --spacing-page-margin: 24px;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    color: var(--color-light-on-surface);
+    background-color: var(--color-light-surface);
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--color-sunset-gold);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'induwararandeepa@gmail.com' ||
+        request.auth.token.email == 'piyal.batuwangala210@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPhotoList(photos) {
+      return photos is list &&
+        photos.size() <= 3 &&
+        (photos.size() < 1 || (photos[0] is string && photos[0].size() >= 10 && photos[0].size() <= 220000)) &&
+        (photos.size() < 2 || (photos[1] is string && photos[1].size() >= 10 && photos[1].size() <= 220000)) &&
+        (photos.size() < 3 || (photos[2] is string && photos[2].size() >= 10 && photos[2].size() <= 220000));
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'guestName',
+          'itinerary',
+          'rating',
+          'comment',
+          'photos',
+          'authorUid',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'guestName',
+          'itinerary',
+          'rating',
+          'comment',
+          'photos',
+          'authorUid',
+          'authorPhotoUrl',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 80 &&
+        data.itinerary is string && data.itinerary.size() >= 2 && data.itinerary.size() <= 100 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 5 && data.comment.size() <= 1200 &&
+        isValidPhotoList(data.photos) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        (!('authorPhotoUrl' in data) || (data.authorPhotoUrl is string && data.authorPhotoUrl.size() <= 500)) &&
+        data.isPublished is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerGalleryItem(data) {
+      return data.keys().hasAll([
+          'customerName',
+          'tripLocation',
+          'caption',
+          'imageData',
+          'authorUid',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'customerName',
+          'tripLocation',
+          'caption',
+          'imageData',
+          'authorUid',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+        data.tripLocation is string && data.tripLocation.size() >= 2 && data.tripLocation.size() <= 100 &&
+        data.caption is string && data.caption.size() <= 500 &&
+        data.imageData is string && data.imageData.size() >= 10 && data.imageData.size() <= 350000 &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.isPublished is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['label', 'createdAt']) &&
+        data.keys().hasOnly(['label', 'createdAt']) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+        data.createdAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().isPublished == true || isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid));
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().isPublished == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        (existing().authorUid == request.auth.uid || isAdmin()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'guestName',
+          'itinerary',
+          'rating',
+          'comment',
+          'photos',
+          'authorPhotoUrl',
+          'isPublished',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    match /customerGallery/{itemId} {
+      allow get: if isValidId(itemId) && (existing().isPublished == true || isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid));
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidCustomerGalleryItem(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().isPublished == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidCustomerGalleryItem(incoming()) &&
+        (existing().authorUid == request.auth.uid || isAdmin()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName',
+          'tripLocation',
+          'caption',
+          'imageData',
+          'isPublished',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isBootstrappedAdmin());
+      allow list: if false;
+      allow create: if isBootstrappedAdmin() && isValidId(adminId) && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+      allow update: if isBootstrappedAdmin() && isValidId(adminId) && isValidAdmin(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+  }
+}

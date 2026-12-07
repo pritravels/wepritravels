@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "Verified traveller review with rating, comments, and optional trip photos (no PII).",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the traveller or family."
+        },
+        "itinerary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Tour route, destination, or homestay experience."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200,
+          "description": "Traveller review comment."
+        },
+        "photos": {
+          "type": "array",
+          "description": "Up to 3 compressed trip photos or image URLs (each <= 220000 chars)."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "authorPhotoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar URL from Google profile."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the review is publicly visible."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "guestName",
+        "itinerary",
+        "rating",
+        "comment",
+        "photos",
+        "authorUid",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerGalleryItem": {
+      "title": "CustomerGalleryItem",
+      "description": "Past customer photo memory with caption and trip location (no PII).",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name or group label of the past guests."
+        },
+        "tripLocation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Sri Lankan destination or tour where the photo was taken."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short memory caption for the photo."
+        },
+        "imageData": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 350000,
+          "description": "Compressed image data URL or HTTPS photo URL."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the photo is publicly visible."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "customerName",
+        "tripLocation",
+        "caption",
+        "imageData",
+        "authorUid",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted PRI Travels administrator record.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Administrator label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["label", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Publicly readable customer reviews editable by their author or PRI Travels admin."
+    },
+    "/customerGallery/{itemId}": {
+      "schema": { "$ref": "#/entities/CustomerGalleryItem" },
+      "description": "Publicly readable past customers gallery photos editable by their uploader or PRI Travels admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin authorization markers managed only by bootstrapped admins."
+    }
+  }
+}
